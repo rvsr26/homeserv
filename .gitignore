@@ -1,0 +1,22 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+.PnP
+.pnp.js
+
+# build folders
+.next/
+dist/
+build/
+out/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
