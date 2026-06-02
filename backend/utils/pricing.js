@@ -60,3 +60,6 @@ const calculatePrice = async (service, user, isImmediate = false, promo = null) 
 };
 
 module.exports = { calculatePrice };
+
+
+// Update: optimization and refinement
