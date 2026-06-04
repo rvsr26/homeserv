@@ -12,3 +12,6 @@ referralSchema.index({ referrerId: 1 });
 referralSchema.index({ referredId: 1, status: 1 });
 
 module.exports = mongoose.model('Referral', referralSchema);
+
+
+// Update: optimization and refinement
