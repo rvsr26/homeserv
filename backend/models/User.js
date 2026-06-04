@@ -58,3 +58,6 @@ userSchema.methods.toSafeObject = function () {
 };
 
 module.exports = mongoose.model('User', userSchema);
+
+
+// Update: optimization and refinement
