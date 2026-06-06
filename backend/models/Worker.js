@@ -65,3 +65,6 @@ workerSchema.methods.toSafeObject = function () {
 };
 
 module.exports = mongoose.model('Worker', workerSchema);
+
+
+// Update: optimization and refinement
