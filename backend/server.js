@@ -86,3 +86,6 @@ mongoose.connect(process.env.MONGODB_URI)
   });
 
 module.exports = { app, server };
+
+
+// Update: optimization and refinement
