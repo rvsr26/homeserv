@@ -26,3 +26,6 @@ const campaignSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 module.exports = mongoose.model('Campaign', campaignSchema);
+
+
+// Update: optimization and refinement
