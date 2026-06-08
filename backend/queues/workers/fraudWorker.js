@@ -68,3 +68,6 @@ fraudWorker.on('failed', (job, err) => {
 });
 
 module.exports = fraudWorker;
+
+
+// Update: optimization and refinement
