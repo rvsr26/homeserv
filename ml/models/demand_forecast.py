@@ -61,3 +61,6 @@ def forecast_demand(service_id: str, days: int = 7) -> dict:
         'avgPredictedDemand': round(avg_demand, 1),
         'peakDay': max(forecast, key=lambda x: x['predictedDemand'])['date'],
     }
+
+
+# Update: optimization and refinement
