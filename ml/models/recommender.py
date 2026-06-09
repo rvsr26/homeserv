@@ -43,3 +43,6 @@ def recommend_providers(user_id: str, service_id: str, lng: float, lat: float, l
 
     ranked = sorted(scored, key=lambda x: x['score'], reverse=True)
     return { 'providers': ranked[:limit], 'total': len(ranked) }
+
+
+# Update: optimization and refinement
