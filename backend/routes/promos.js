@@ -75,3 +75,6 @@ router.post('/apply', protect, async (req, res) => {
 });
 
 module.exports = router;
+
+
+// Update: optimization and refinement
