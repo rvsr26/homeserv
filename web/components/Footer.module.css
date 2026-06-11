@@ -1,0 +1,69 @@
+.footer {
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border);
+  margin-top: 80px;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: 48px;
+  padding-top: 64px;
+  padding-bottom: 64px;
+}
+
+.brand { display: flex; flex-direction: column; gap: 16px; }
+
+.logo { display: flex; align-items: center; gap: 10px; }
+.logoIcon { font-size: 24px; }
+.logoText {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  background: linear-gradient(135deg, #7C3AED, #C084FC);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.tagline { font-size: 14px; color: var(--text-muted); line-height: 1.7; max-width: 280px; }
+
+.socials { display: flex; gap: 8px; margin-top: 4px; }
+.social {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 14px;
+  transition: var(--transition);
+  text-decoration: none;
+}
+.social:hover { border-color: var(--primary); background: rgba(108,99,255,0.1); }
+
+.column { display: flex; flex-direction: column; gap: 12px; }
+.colTitle { font-size: 13px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.08em; }
+.colLinks { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.colLink { font-size: 14px; color: var(--text-muted); text-decoration: none; transition: var(--transition); }
+.colLink:hover { color: var(--primary-light); }
+
+.bottom {
+  border-top: 1px solid var(--border);
+  padding: 20px 0;
+}
+.bottom > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+@media (max-width: 1024px) {
+  .inner { grid-template-columns: 1fr 1fr 1fr; }
+  .brand { grid-column: 1 / -1; }
+}
+@media (max-width: 640px) {
+  .inner { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .bottom > div { flex-direction: column; gap: 8px; text-align: center; }
+}
