@@ -48,3 +48,6 @@ def get_dynamic_price(service_id: str, is_immediate: bool = False) -> dict:
             'immediateMultiplier': immediate_mult,
         }
     }
+
+
+# Update: optimization and refinement
