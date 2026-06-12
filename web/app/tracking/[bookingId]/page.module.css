@@ -1,0 +1,244 @@
+.main {
+  padding-top: calc(var(--nav-height) + 40px);
+  padding-bottom: 80px;
+  background: var(--bg-base);
+  min-height: 100vh;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Left Side */
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.statusCard {
+  background: rgba(30, 41, 59, 0.4);
+  backdrop-filter: var(--blur-md);
+  border: 1px solid var(--border-primary);
+  border-radius: var(--radius-2xl);
+  padding: 32px;
+}
+
+.statusCard h2 {
+  font-size: 28px;
+  margin-bottom: 24px;
+  color: var(--primary-light);
+}
+
+.workerInfo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-xl);
+  margin-bottom: 32px;
+}
+
+.workerAvatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.workerName { font-weight: 700; font-size: 18px; }
+.workerMeta { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+.progressBar {
+  display: flex;
+  justify-content: space-between;
+  position: relative;
+  margin-top: 40px;
+}
+
+.progStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+
+.progDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  margin-bottom: 12px;
+  transition: var(--transition);
+}
+
+.progLabel {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.progLine {
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  z-index: -1;
+}
+
+.progDone .progDot {
+  background: var(--primary);
+  border-color: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+}
+
+.progDone .progLabel { color: var(--text-primary); }
+.progDone .progLine { background: var(--primary); }
+
+.mapCard {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  height: 400px;
+  overflow: hidden;
+  position: relative;
+}
+
+.mapPlaceholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+}
+
+.mapGrid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.mapCenter { text-align: center; position: relative; z-index: 1; }
+.mapPin { font-size: 32px; }
+.workerPin { font-size: 32px; position: absolute; top: -50px; left: 50%; animation: float 3s infinite ease-in-out; }
+.mapNote { font-size: 14px; color: var(--text-muted); margin-top: 16px; }
+
+.infoCard {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.infoRow { display: flex; justify-content: space-between; font-size: 14px; }
+.infoRow span { color: var(--text-muted); }
+
+/* Right Side — Chat */
+.chatCard {
+  background: #111827;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2xl);
+  height: 600px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: calc(var(--nav-height) + 20px);
+}
+
+.chatHeader {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.onlineDot {
+  width: 8px;
+  height: 8px;
+  background: var(--success);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--success);
+}
+
+.chatMessages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chatEmpty { text-align: center; color: var(--text-muted); font-size: 13px; padding-top: 40px; }
+
+.messageBubble {
+  max-width: 85%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.messageBubble span { font-size: 14px; }
+.messageBubble time { font-size: 10px; opacity: 0.6; align-self: flex-end; }
+
+.msgMe {
+  align-self: flex-end;
+  background: var(--primary);
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+.msgThem {
+  align-self: flex-start;
+  background: #374151;
+  color: white;
+  border-bottom-left-radius: 4px;
+}
+
+.chatInput {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 12px;
+}
+
+.chatTextInput {
+  flex: 1;
+  background: #1f2937;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 16px;
+  color: white;
+  font-size: 14px;
+}
+
+@media (max-width: 1024px) {
+  .layout { grid-template-columns: 1fr; }
+  .chatCard { position: relative; top: 0; height: 500px; }
+}
