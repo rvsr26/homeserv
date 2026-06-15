@@ -236,3 +236,6 @@
   .grid { grid-template-columns: 1fr; }
   .sectionHeader { flex-direction: column; align-items: flex-start; gap: 16px; }
 }
+
+
+/* Update: optimization and refinement */
