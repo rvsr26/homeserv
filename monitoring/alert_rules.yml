@@ -1,0 +1,69 @@
+groups:
+  - name: homeserv_alerts
+    rules:
+      # High API error rate
+      - alert: HighAPIErrorRate
+        expr: rate(http_requests_total{status=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High API error rate (> 5%)"
+          description: "Error rate is {{ $value | humanizePercentage }} over the last 5 minutes."
+
+      # High API latency
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API P95 latency (> 2s)"
+          description: "P95 latency is {{ $value }}s."
+
+      # Payment failure spike
+      - alert: PaymentFailureSpike
+        expr: rate(homeserv_payment_failures_total[5m]) > 0.1
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Payment failures spiking"
+          description: "Payment failure rate: {{ $value }}/s"
+
+      # Low worker acceptance rate
+      - alert: LowWorkerAcceptanceRate
+        expr: rate(homeserv_jobs_accepted_total[10m]) / rate(homeserv_jobs_dispatched_total[10m]) < 0.5
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Worker acceptance rate below 50%"
+
+      # ML service down
+      - alert: MLServiceDown
+        expr: up{job="homeserv-ml"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "ML service is unreachable"
+
+      # Redis memory high
+      - alert: RedisHighMemory
+        expr: redis_memory_used_bytes / redis_memory_max_bytes > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Redis memory usage above 80%"
+
+      # MongoDB connection pool exhausted
+      - alert: MongoConnectionPoolHigh
+        expr: mongodb_connections{state="current"} / mongodb_connections{state="available"} > 0.8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MongoDB connection pool 80% utilized"
+
