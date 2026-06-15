@@ -91,8 +91,3 @@ const initSocketHandlers = (io) => {
 };
 
 module.exports = initSocketHandlers;
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

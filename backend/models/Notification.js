@@ -19,14 +19,3 @@ notificationSchema.index({ recipientId: 1, createdAt: -1 });
 notificationSchema.index({ recipientId: 1, isRead: 1 });
 
 module.exports = mongoose.model('Notification', notificationSchema);
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

@@ -12,10 +12,3 @@ const subscriptionSchema = new mongoose.Schema({
 subscriptionSchema.index({ userId: 1 });
 
 module.exports = mongoose.model('Subscription', subscriptionSchema);
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

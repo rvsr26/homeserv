@@ -22,12 +22,3 @@ const promoSchema = new mongoose.Schema({
 promoSchema.index({ code: 1, isActive: 1 });
 
 module.exports = mongoose.model('Promo', promoSchema);
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

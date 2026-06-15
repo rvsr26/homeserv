@@ -44,10 +44,3 @@ const sendPushNotification = async (token, title, body, data = {}) => {
 };
 
 module.exports = { sendPushNotification, firebaseApp };
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

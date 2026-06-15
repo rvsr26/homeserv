@@ -105,8 +105,3 @@ router.delete('/:id', authenticate, requireRole('admin'), async (req, res) => {
 });
 
 module.exports = router;
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

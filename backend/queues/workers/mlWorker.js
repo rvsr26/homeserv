@@ -78,6 +78,3 @@ mlWorker.on('failed', (job, err) => {
 });
 
 module.exports = mlWorker;
-
-
-// Update: optimization and refinement

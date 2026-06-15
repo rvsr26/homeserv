@@ -16,8 +16,3 @@ paymentSchema.index({ bookingId: 1 });
 paymentSchema.index({ razorpayOrderId: 1 });
 
 module.exports = mongoose.model('Payment', paymentSchema);
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

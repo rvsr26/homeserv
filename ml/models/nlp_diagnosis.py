@@ -72,6 +72,3 @@ def diagnose_problem(text: str) -> dict:
             if data['score'] > 0
         ],
     }
-
-
-# Update: optimization and refinement

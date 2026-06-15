@@ -45,6 +45,3 @@ const requireRole = (...roles) => (req, res, next) => {
 };
 
 module.exports = { authenticate, requireRole };
-
-
-// Update: optimization and refinement

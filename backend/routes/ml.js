@@ -52,8 +52,3 @@ router.get('/dynamic-price', authenticate, async (req, res) => {
 });
 
 module.exports = router;
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

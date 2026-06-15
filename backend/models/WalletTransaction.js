@@ -16,10 +16,3 @@ walletTransactionSchema.index({ userId: 1, createdAt: -1 });
 walletTransactionSchema.index({ workerId: 1, createdAt: -1 });
 
 module.exports = mongoose.model('WalletTransaction', walletTransactionSchema);
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

@@ -48,8 +48,3 @@ reviewSchema.post('save', async function (doc, next) {
 });
 
 module.exports = mongoose.model('Review', reviewSchema);
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

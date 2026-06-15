@@ -67,10 +67,3 @@ const processLoyaltyReward = async (userId) => {
 };
 
 module.exports = { processLoyaltyReward, MILESTONES };
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

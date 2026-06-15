@@ -156,8 +156,3 @@ const processReferralReward = async (userId) => {
 module.exports = router;
 module.exports.processReferralReward = processReferralReward;
 
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

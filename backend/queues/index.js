@@ -104,6 +104,3 @@ module.exports = {
   enqueue,
   connection, // Export for workers to re-use
 };
-
-
-// Update: optimization and refinement

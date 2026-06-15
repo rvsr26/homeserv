@@ -49,6 +49,3 @@ _detector = FraudDetector()
 
 def check_fraud(features: dict) -> dict:
     return _detector.predict(features)
-
-
-# Update: optimization and refinement

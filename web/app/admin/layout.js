@@ -92,6 +92,3 @@ export default function AdminLayout({ children }) {
     </div>
   );
 }
-
-
-// Update: optimization and refinement

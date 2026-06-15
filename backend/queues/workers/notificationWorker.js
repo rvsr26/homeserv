@@ -53,6 +53,3 @@ notificationWorker.on('failed', (job, err) => {
 });
 
 module.exports = notificationWorker;
-
-
-// Update: optimization and refinement

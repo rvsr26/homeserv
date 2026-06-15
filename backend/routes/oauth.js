@@ -48,8 +48,3 @@ router.get('/google/callback',
 );
 
 module.exports = router;
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

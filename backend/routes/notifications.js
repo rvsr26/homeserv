@@ -73,6 +73,3 @@ router.put('/fcm-token', protect, async (req, res) => {
 });
 
 module.exports = router;
-
-
-// Update: optimization and refinement

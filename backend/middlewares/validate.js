@@ -16,10 +16,3 @@ const validate = (req, res, next) => {
 };
 
 module.exports = validate;
-
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement
-
-// Update: optimization and refinement

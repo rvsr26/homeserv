@@ -75,6 +75,3 @@ export const shadows = {
     elevation: 12,
   },
 };
-
-
-// Update: optimization and refinement
