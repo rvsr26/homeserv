@@ -20,7 +20,7 @@ router.get('/nearby', authenticate, async (req, res) => {
       isAvailable: true,
       isActive: true,
       approvalStatus: 'approved',
-      ...(serviceId && { 'skills.serviceId': serviceId }),
+      ...(serviceId && { skills: serviceId }),
     })
       .limit(20)
       .select('name avatar rating completedJobs location skills avgResponseTime workerScore');
@@ -32,8 +32,16 @@ router.get('/nearby', authenticate, async (req, res) => {
 });
 
 // GET /api/workers/me — worker profile (self)
-router.get('/me', authenticate, requireRole('worker'), (req, res) => {
-  res.json({ success: true, data: req.worker });
+router.get('/me', authenticate, requireRole('worker'), async (req, res) => {
+  try {
+    const worker = await Worker.findById(req.userId)
+      .select('-passwordHash -refreshToken')
+      .populate('skills', 'name slug icon');
+    if (!worker) return res.status(404).json({ success: false, message: 'Worker not found' });
+    res.json({ success: true, data: worker });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 });
 
 // GET /api/workers/:id — public worker profile
@@ -51,7 +59,7 @@ router.get('/:id', async (req, res) => {
 // PUT /api/workers/me — update worker profile
 router.put('/me', authenticate, requireRole('worker'), async (req, res) => {
   try {
-    const allowedFields = ['name', 'email', 'bio', 'avatar', 'skills', 'bankAccount'];
+    const allowedFields = ['name', 'email', 'avatar', 'skills', 'bankDetails', 'experienceYears', 'address'];
     const updates = {};
     allowedFields.forEach(f => { if (req.body[f] !== undefined) updates[f] = req.body[f]; });
 
@@ -62,17 +70,18 @@ router.put('/me', authenticate, requireRole('worker'), async (req, res) => {
   }
 });
 
-// PATCH /api/workers/me/availability — toggle online + location
+// PATCH /api/workers/me/availability — toggle online + availability + location
 router.patch('/me/availability', authenticate, requireRole('worker'), async (req, res) => {
   try {
-    const { isOnline, lng, lat } = req.body;
-    const updates = { isOnline };
-    if (lng && lat) {
+    const { isOnline, isAvailable, lng, lat } = req.body;
+    const onlineState = typeof isOnline === 'boolean' ? isOnline : Boolean(isAvailable);
+    const availableState = typeof isAvailable === 'boolean' ? isAvailable : onlineState;
+    const updates = { isOnline: onlineState, isAvailable: availableState, lastSeen: new Date() };
+    if (lng !== undefined && lat !== undefined) {
       updates.location = { type: 'Point', coordinates: [parseFloat(lng), parseFloat(lat)] };
-      updates.lastSeen = new Date();
     }
     const worker = await Worker.findByIdAndUpdate(req.userId, updates, { new: true });
-    res.json({ success: true, data: { isOnline: worker.isOnline } });
+    res.json({ success: true, data: { isOnline: worker.isOnline, isAvailable: worker.isAvailable } });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -107,14 +116,10 @@ router.post('/me/documents', authenticate, requireRole('worker'), getUploader('d
   try {
     if (!req.file) return res.status(400).json({ success: false, message: 'No file uploaded' });
     
-    const { type } = req.body; // e.g. 'aadhaar', 'license'
+    const docType = ['aadhaar', 'pan', 'certificate'].includes(req.body.type) ? req.body.type : 'certificate';
     const worker = await Worker.findById(req.userId);
-    
-    worker.documents.push({
-      type: type || 'other',
-      url: req.file.path,
-      verified: false
-    });
+    worker.documents = worker.documents || {};
+    worker.documents[docType] = req.file.path || req.file.originalname;
 
     await worker.save();
     res.json({ success: true, data: worker.documents });

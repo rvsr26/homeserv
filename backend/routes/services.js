@@ -4,16 +4,29 @@ const { authenticate, requireRole } = require('../middlewares/auth');
 const { body } = require('express-validator');
 const validate = require('../middlewares/validate');
 const { searchServices, suggest, indexService, removeService } = require('../config/elasticsearch');
+const { cacheMiddleware, invalidateCache } = require('../config/cache');
 
-// GET /api/services/search — Elasticsearch full-text fuzzy search
+// GET /api/services/search — Elasticsearch with MongoDB regex fallback
 router.get('/search', async (req, res) => {
   try {
     const { q = '', category, page = 1, limit = 20 } = req.query;
     const from = (parseInt(page) - 1) * parseInt(limit);
     const result = await searchServices(q, { category }, { from, size: parseInt(limit) });
-    res.json({ success: true, ...result, page: parseInt(page) });
+    if (result?.results?.length > 0) {
+      return res.json({ success: true, ...result, page: parseInt(page) });
+    }
+    const filter = { isActive: true };
+    if (category) filter.category = category;
+    if (q) {
+      const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      filter.$or = [{ name: regex }, { description: regex }, { tags: regex }];
+    }
+    const [services, total] = await Promise.all([
+      Service.find(filter).skip(from).limit(parseInt(limit)),
+      Service.countDocuments(filter),
+    ]);
+    res.json({ success: true, total, results: services, page: parseInt(page), fallback: true });
   } catch (err) {
-    // Fallback to MongoDB on Elasticsearch failure
     const filter = { isActive: true };
     if (req.query.category) filter.category = req.query.category;
     const services = await Service.find(filter).limit(20);
@@ -33,8 +46,8 @@ router.get('/autocomplete', async (req, res) => {
   }
 });
 
-// GET /api/services — list all active services (MongoDB)
-router.get('/', async (req, res) => {
+// GET /api/services — list all active services (MongoDB + Redis Cache)
+router.get('/', cacheMiddleware(120), async (req, res) => {
   try {
     const { category, featured } = req.query;
     const filter = { isActive: true };
@@ -49,7 +62,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET /api/services/:slug — single service
-router.get('/:slug', async (req, res) => {
+router.get('/:slug', cacheMiddleware(120), async (req, res) => {
   try {
     const service = await Service.findOne({ slug: req.params.slug, isActive: true });
     if (!service) return res.status(404).json({ success: false, message: 'Service not found' });
@@ -73,6 +86,7 @@ router.post('/',
   async (req, res) => {
     try {
       const service = await Service.create(req.body);
+      await invalidateCache('/api/services');
       // Index in Elasticsearch (non-blocking)
       indexService(service).catch(console.error);
       res.status(201).json({ success: true, data: service });
@@ -86,6 +100,7 @@ router.post('/',
 router.put('/:id', authenticate, requireRole('admin'), async (req, res) => {
   try {
     const service = await Service.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    await invalidateCache('/api/services');
     if (service) indexService(service).catch(console.error);
     res.json({ success: true, data: service });
   } catch (err) {
@@ -97,6 +112,7 @@ router.put('/:id', authenticate, requireRole('admin'), async (req, res) => {
 router.delete('/:id', authenticate, requireRole('admin'), async (req, res) => {
   try {
     await Service.findByIdAndUpdate(req.params.id, { isActive: false });
+    await invalidateCache('/api/services');
     removeService(req.params.id).catch(console.error);
     res.json({ success: true, message: 'Service deactivated' });
   } catch (err) {

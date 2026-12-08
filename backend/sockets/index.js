@@ -1,5 +1,6 @@
 const logger = require('../config/logger');
 const jwt = require('jsonwebtoken');
+const { Server } = require('socket.io');
 const Worker = require('../models/Worker');
 
 const initSocketHandlers = (io) => {
@@ -90,4 +91,19 @@ const initSocketHandlers = (io) => {
   });
 };
 
+/**
+ * Initialize a Socket.IO server attached to an HTTP server and register handlers.
+ */
+const initSocket = (httpServer) => {
+  const io = new Server(httpServer, {
+    cors: {
+      origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+      credentials: true,
+    },
+  });
+  initSocketHandlers(io);
+  return io;
+};
+
+initSocketHandlers.initSocket = initSocket;
 module.exports = initSocketHandlers;

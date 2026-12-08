@@ -101,7 +101,7 @@ router.post('/apply', authenticate, async (req, res) => {
     await referral.save();
 
     // Give referee their signup bonus immediately
-    await User.findByIdAndUpdate(refereeId, { $inc: { wallet: referral.refereeReward } });
+    await User.findByIdAndUpdate(refereeId, { $inc: { walletBalance: referral.refereeReward } });
 
     // Notify referee
     await enqueue.notification({
@@ -132,7 +132,7 @@ const processReferralReward = async (userId) => {
     if (!referral) return;
 
     // Award referrer
-    await User.findByIdAndUpdate(referral.referrerId, { $inc: { wallet: referral.referrerReward } });
+    await User.findByIdAndUpdate(referral.referrerId, { $inc: { walletBalance: referral.referrerReward } });
 
     referral.status = 'first_booking_completed';
     referral.firstBookingAt = new Date();

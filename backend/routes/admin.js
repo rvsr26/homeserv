@@ -81,7 +81,12 @@ router.get('/workers', async (req, res) => {
     if (q) filter.$or = [{ name: new RegExp(q, 'i') }, { phone: new RegExp(q, 'i') }];
 
     const [workers, total] = await Promise.all([
-      Worker.find(filter).select('-passwordHash -refreshToken -bankAccount').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(Number(limit)),
+      Worker.find(filter)
+        .select('-passwordHash -refreshToken -bankDetails')
+        .populate('skills', 'name slug')
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(Number(limit)),
       Worker.countDocuments(filter),
     ]);
     res.json({ success: true, data: workers, total });
@@ -150,8 +155,16 @@ router.get('/bookings', async (req, res) => {
 
 router.patch('/bookings/:id/dispute', async (req, res) => {
   try {
-    await Booking.findByIdAndUpdate(req.params.id, { status: 'disputed', 'statusHistory': { $push: { status: 'disputed', timestamp: new Date(), note: req.body.note } } });
-    res.json({ success: true, message: 'Booking marked as disputed' });
+    const booking = await Booking.findByIdAndUpdate(
+      req.params.id,
+      {
+        $set: { status: 'disputed' },
+        $push: { statusHistory: { status: 'disputed', timestamp: new Date(), note: req.body?.note || 'Dispute flagged by admin' } },
+      },
+      { new: true }
+    );
+    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    res.json({ success: true, message: 'Booking marked as disputed', data: booking });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

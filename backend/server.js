@@ -1,4 +1,5 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
@@ -63,6 +64,12 @@ app.use('/api/wallet', walletRoutes);
 app.use('/api/campaigns', campaignRoutes);
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date() }));
+
+// Global error handler
+app.use((err, _req, res, _next) => {
+  logger.error(`Unhandled error: ${err.message}`);
+  res.status(err.status || 500).json({ success: false, message: err.message || 'Internal server error' });
+});
 
 // ─── DB + Server Start ────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 5000;

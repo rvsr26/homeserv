@@ -9,8 +9,15 @@ const workerSchema = new mongoose.Schema({
   avatar: { type: String },
   role: { type: String, default: 'worker' },
   approvalStatus: { type: String, enum: ['pending', 'approved', 'rejected', 'suspended'], default: 'pending' },
+  rejectionReason: { type: String },
   isActive: { type: Boolean, default: true },
+  isOnline: { type: Boolean, default: false },
   isAvailable: { type: Boolean, default: false },
+  experienceYears: { type: Number, default: 0 },
+  avgResponseTime: { type: Number, default: 5 },
+  workerScore: { type: Number, default: 0 },
+  verificationBadges: [{ type: String }],
+  lastSeen: { type: Date },
   fcmToken: { type: String },
   refreshToken: { type: String },
   googleId: { type: String, sparse: true },
@@ -44,7 +51,7 @@ const workerSchema = new mongoose.Schema({
   },
 }, { timestamps: true });
 
-workerSchema.index({ location: '2dsphere' });
+workerSchema.index({ location: '2dsphere', isAvailable: 1, approvalStatus: 1, isActive: 1 });
 
 workerSchema.pre('save', async function (next) {
   if (this.isModified('passwordHash') && this.passwordHash) {

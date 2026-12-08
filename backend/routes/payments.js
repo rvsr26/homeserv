@@ -1,4 +1,5 @@
-const router = require('express').Router();
+const express = require('express');
+const router = express.Router();
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const Payment = require('../models/Payment');
@@ -118,7 +119,11 @@ router.post('/refund', authenticate, async (req, res) => {
   try {
     const { paymentId, reason } = req.body;
     const payment = await Payment.findById(paymentId);
-    if (!payment || payment.status !== 'paid') {
+    if (!payment) return res.status(404).json({ success: false, message: 'Payment not found' });
+    if (payment.userId.toString() !== req.userId && req.userRole !== 'admin') {
+      return res.status(403).json({ success: false, message: 'Unauthorized' });
+    }
+    if (payment.status !== 'paid') {
       return res.status(400).json({ success: false, message: 'Not eligible for refund' });
     }
 

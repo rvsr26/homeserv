@@ -5,7 +5,7 @@ const TAX_RATE = 0.18; // 18% GST
 /**
  * Calculate booking price with dynamic multiplier, promos, and subscription benefits.
  */
-const calculatePrice = async (service, user, isImmediate = false, promo = null) => {
+const calculatePrice = async (service, user, isImmediate = false, promo = null, tierBasePrice = null) => {
   let dynamicMultiplier = 1.0;
 
   try {
@@ -21,7 +21,8 @@ const calculatePrice = async (service, user, isImmediate = false, promo = null) 
   // Immediate booking surcharge
   if (isImmediate) dynamicMultiplier = Math.max(dynamicMultiplier, 1.25);
 
-  const baseAmount = Math.round(service.basePrice * dynamicMultiplier);
+  const unitPrice = typeof tierBasePrice === 'number' && tierBasePrice > 0 ? tierBasePrice : service.basePrice;
+  const baseAmount = Math.round(unitPrice * dynamicMultiplier);
   
   // Promo discount
   let promoDiscount = 0;

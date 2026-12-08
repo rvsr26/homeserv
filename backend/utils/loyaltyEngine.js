@@ -6,7 +6,7 @@
 const User = require('../models/User');
 const WalletTransaction = require('../models/WalletTransaction');
 const { enqueue } = require('../queues');
-const logger = require('./logger');
+const logger = require('../config/logger');
 
 // Milestone definitions: { bookingCount, rewardPaise, title }
 const MILESTONES = [
@@ -38,7 +38,7 @@ const processLoyaltyReward = async (userId) => {
       if (completedCount === milestone.count) {
         // Award loyalty credit
         await User.findByIdAndUpdate(userId, {
-          $inc: { wallet: milestone.reward, loyaltyCredits: milestone.reward },
+          $inc: { walletBalance: milestone.reward, loyaltyPoints: milestone.reward },
         });
 
         await WalletTransaction.create({

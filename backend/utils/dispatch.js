@@ -34,7 +34,7 @@ const dispatchWorker = async (serviceId, lng, lat, radiusMetres = 8000) => {
     isAvailable: true,
     isActive: true,
     approvalStatus: 'approved',
-    'skills.serviceId': serviceId,
+    skills: serviceId,
   }).limit(10);
 
   if (!candidates.length) return null;

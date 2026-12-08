@@ -64,7 +64,7 @@ router.patch('/read-all', protect, async (req, res) => {
 router.put('/fcm-token', protect, async (req, res) => {
   try {
     const { fcmToken } = req.body;
-    const Model = req.user.role === 'worker' ? Worker : User;
+    const Model = req.actorType === 'worker' ? Worker : User;
     await Model.findByIdAndUpdate(req.user.id, { fcmToken });
     res.json({ success: true, message: 'FCM token registered' });
   } catch (err) {

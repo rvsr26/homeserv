@@ -75,7 +75,7 @@ router.post('/verify-topup', authenticate, async (req, res) => {
   try {
     // Credit wallet
     const user = await User.findById(req.user.id);
-    user.wallet += amount;
+    user.walletBalance = (user.walletBalance || 0) + amount;
     await user.save();
 
     // Create transaction record
@@ -88,7 +88,7 @@ router.post('/verify-topup', authenticate, async (req, res) => {
       status: 'completed'
     });
 
-    res.json({ success: true, balance: user.wallet });
+    res.json({ success: true, balance: user.walletBalance });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

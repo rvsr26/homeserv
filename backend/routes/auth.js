@@ -103,11 +103,18 @@ router.post('/worker/register',
   validate,
   async (req, res) => {
     try {
-      const { name, phone, email, password } = req.body;
+      const { name, phone, email, password, skills, experienceYears } = req.body;
       const exists = await Worker.findOne({ phone });
       if (exists) return res.status(409).json({ success: false, message: 'Phone already registered' });
 
-      const worker = await Worker.create({ name, phone, email, passwordHash: password });
+      const worker = await Worker.create({
+        name,
+        phone,
+        email,
+        passwordHash: password,
+        ...(Array.isArray(skills) && { skills }),
+        ...(experienceYears !== undefined && { experienceYears: Number(experienceYears) || 0 }),
+      });
       res.status(201).json({
         success: true,
         message: 'Registration submitted. Await admin approval.',

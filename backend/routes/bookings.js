@@ -39,21 +39,27 @@ router.post('/',
         promo = await require('../models/Promo').findOne({ code: promoCode.toUpperCase(), isActive: true });
       }
 
+      const matchedTier = service.pricingTiers?.find(t => t.label === pricingTierLabel);
+      const tierBasePrice = matchedTier ? matchedTier.basePrice : null;
+
       // Dynamic pricing
       const { 
         baseAmount, dynamicMultiplier, promoDiscount, subscriptionDiscount, 
         taxAmount, totalAmount, platformFee, workerEarning 
-      } = await calculatePrice(service, req.user, isImmediate, promo);
+      } = await calculatePrice(service, req.user, isImmediate, promo, tierBasePrice);
+
+      const completionOtp = Math.floor(1000 + Math.random() * 9000).toString();
 
       const booking = await Booking.create({
         userId: req.user.id,
         serviceId,
         serviceName: service.name,
-        pricingTierLabel: pricingTierLabel || service.pricingTiers[0]?.label,
+        pricingTierLabel: matchedTier?.label || pricingTierLabel || service.pricingTiers[0]?.label,
         address,
         scheduledAt: new Date(scheduledAt),
         isImmediate: isImmediate || false,
         problemDescription,
+        completionOtp,
         baseAmount,
         dynamicMultiplier,
         discountAmount: promoDiscount,
@@ -128,6 +134,31 @@ router.get('/my', authenticate, async (req, res) => {
 });
 
 // ─────────────────────────────────────
+// GET AVAILABLE PENDING BOOKINGS (WORKER)
+// ─────────────────────────────────────
+router.get('/available', authenticate, requireRole('worker'), async (req, res) => {
+  try {
+    const worker = await Worker.findById(req.userId).select('skills');
+    const skillIds = worker?.skills || [];
+    const filter = {
+      status: 'pending',
+      $or: [{ workerId: null }, { workerId: { $exists: false } }, { workerId: req.userId }],
+      ...(skillIds.length > 0 && { serviceId: { $in: skillIds } }),
+    };
+
+    const bookings = await Booking.find(filter)
+      .populate('serviceId', 'name icon')
+      .populate('userId', 'name phone')
+      .sort({ createdAt: -1 })
+      .limit(20);
+
+    res.json({ success: true, data: bookings });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// ─────────────────────────────────────
 // GET SINGLE BOOKING
 // ─────────────────────────────────────
 router.get('/:id', authenticate, async (req, res) => {
@@ -138,6 +169,14 @@ router.get('/:id', authenticate, async (req, res) => {
       .populate('userId', 'name phone avatar');
 
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+
+    const isOwner = booking.userId?._id?.toString() === req.userId;
+    const isAssignedWorker = booking.workerId?._id?.toString() === req.userId;
+    const isAdmin = req.userRole === 'admin';
+    if (!isOwner && !isAssignedWorker && !isAdmin) {
+      return res.status(403).json({ success: false, message: 'Unauthorized to view this booking' });
+    }
+
     res.json({ success: true, data: booking });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -149,20 +188,35 @@ router.get('/:id', authenticate, async (req, res) => {
 // ─────────────────────────────────────
 router.patch('/:id/accept', authenticate, requireRole('worker'), async (req, res) => {
   try {
-    const booking = await Booking.findById(req.params.id).populate('userId', 'fcmToken name');
-    if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
-    if (booking.status !== 'pending') return res.status(400).json({ success: false, message: 'Booking no longer available' });
+    // Atomic update prevents concurrent workers accepting the same booking
+    const booking = await Booking.findOneAndUpdate(
+      {
+        _id: req.params.id,
+        status: 'pending',
+        $or: [{ workerId: null }, { workerId: { $exists: false } }, { workerId: req.userId }],
+      },
+      {
+        $set: {
+          workerId: req.userId,
+          status: 'accepted',
+          estimatedArrival: new Date(Date.now() + 20 * 60 * 1000),
+        },
+        $push: { statusHistory: { status: 'accepted', timestamp: new Date() } },
+      },
+      { new: true }
+    ).populate('userId', 'fcmToken name');
 
-    booking.workerId = req.userId;
-    booking.status = 'accepted';
-    booking.estimatedArrival = new Date(Date.now() + 20 * 60 * 1000); // 20 min ETA
-    booking.statusHistory.push({ status: 'accepted', timestamp: new Date() });
-    await booking.save();
+    if (!booking) {
+      const exists = await Booking.findById(req.params.id).select('_id');
+      if (!exists) return res.status(404).json({ success: false, message: 'Booking not found' });
+      return res.status(400).json({ success: false, message: 'Booking no longer available' });
+    }
 
     await Worker.findByIdAndUpdate(req.userId, { isAvailable: false, currentBookingId: booking._id });
 
     // Notify user
     req.io.to(`user_${booking.userId._id}`).emit('booking_accepted', { bookingId: booking._id, workerId: req.userId });
+    req.io.to(`booking_${booking._id}`).emit('booking_accepted', { bookingId: booking._id, workerId: req.userId });
     await sendPushNotification(booking.userId.fcmToken, 'Worker Accepted! 🎉', 'Your service provider is on the way');
 
     res.json({ success: true, data: booking });
@@ -189,10 +243,13 @@ router.patch('/:id/reject', authenticate, requireRole('worker'), async (req, res
 // ─────────────────────────────────────
 // STATUS TRANSITIONS
 // ─────────────────────────────────────
-const transitionStatus = (fromStatus, toStatus, role) => async (req, res) => {
+const transitionStatus = (fromStatus, toStatus, _role) => async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id).populate('userId', 'fcmToken');
     if (!booking) return res.status(404).json({ success: false, message: 'Booking not found' });
+    if (booking.workerId?.toString() !== req.userId) {
+      return res.status(403).json({ success: false, message: 'Not assigned to this booking' });
+    }
     if (booking.status !== fromStatus) return res.status(400).json({ success: false, message: `Booking must be in '${fromStatus}' state` });
 
     booking.status = toStatus;
@@ -218,6 +275,9 @@ router.patch('/:id/complete', authenticate, requireRole('worker'), async (req, r
     const booking = await Booking.findById(req.params.id).populate('userId', 'fcmToken name');
     if (!booking || booking.status !== 'in_progress') {
       return res.status(400).json({ success: false, message: 'Invalid booking state' });
+    }
+    if (booking.workerId?.toString() !== req.userId) {
+      return res.status(403).json({ success: false, message: 'Not assigned to this booking' });
     }
     if (booking.completionOtp && booking.completionOtp !== otp) {
       return res.status(403).json({ success: false, message: 'Invalid OTP' });
@@ -249,6 +309,8 @@ router.patch('/:id/cancel', authenticate, async (req, res) => {
     const { reason } = req.body;
     const booking = await Booking.findById(req.params.id);
     if (!booking) return res.status(404).json({ success: false, message: 'Not found' });
+    const isAllowed = booking.userId.toString() === req.userId || booking.workerId?.toString() === req.userId || req.userRole === 'admin';
+    if (!isAllowed) return res.status(403).json({ success: false, message: 'Unauthorized' });
     
     // Status Logic
     const uncancelableStatuses = ['in_progress', 'completed', 'cancelled', 'disputed'];

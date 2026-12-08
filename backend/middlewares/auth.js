@@ -44,4 +44,9 @@ const requireRole = (...roles) => (req, res, next) => {
   next();
 };
 
-module.exports = { authenticate, requireRole };
+module.exports = {
+  authenticate,
+  requireRole,
+  protect: authenticate,
+  restrictTo: requireRole,
+};
