@@ -26,9 +26,16 @@ export default function LoginPage() {
       const data = await res.json();
       if (!data.success) throw new Error(data.message);
       localStorage.setItem('accessToken', data.accessToken);
-      localStorage.setItem('user', JSON.stringify(tab === 'user' ? data.user : data.worker));
+      const actor = tab === 'user' ? data.user : data.worker;
+      localStorage.setItem('user', JSON.stringify(actor));
       toast.success(`Welcome back! 👋`);
-      router.push(tab === 'user' ? '/dashboard' : '/worker/dashboard');
+      if (tab === 'worker') {
+        router.push('/worker/dashboard');
+      } else if (actor?.role === 'admin') {
+        router.push('/admin');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err) {
       toast.error(err.message || 'Login failed');
     } finally {
@@ -73,7 +80,7 @@ export default function LoginPage() {
             />
           </div>
           <div className={styles.forgotRow}>
-            <Link href="/auth/forgot" className={styles.forgot}>Forgot password?</Link>
+            <span className={styles.forgot} style={{ opacity: 0.7, cursor: 'default' }}>Need help? Contact admin support</span>
           </div>
           <button type="submit" className={`btn btn-primary ${styles.submitBtn}`} disabled={loading}>
             {loading ? <span className="spinner" /> : 'Sign In'}

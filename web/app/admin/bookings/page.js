@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import styles from '../admin.module.css';
 import toast from 'react-hot-toast';
 
@@ -21,33 +22,52 @@ export default function BookingManagement() {
     try {
       const token = localStorage.getItem('accessToken');
       const res = await fetch(`${API}/admin/bookings?status=${statusFilter}&page=${page}`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+        headers: { Authorization: `Bearer ${token}` },
       });
       const json = await res.json();
       if (json.success) {
         setBookings(json.data);
         setTotal(json.total);
+      } else {
+        throw new Error(json.message);
       }
     } catch (err) {
-      toast.error('Failed to load bookings');
+      toast.error(err.message || 'Failed to load bookings');
     } finally {
       setLoading(false);
     }
   };
 
-  const formatPrice = (paise) => `₹${Math.floor(paise / 100)}`;
+  const handleDispute = async (bookingId) => {
+    try {
+      const token = localStorage.getItem('accessToken');
+      const res = await fetch(`${API}/admin/bookings/${bookingId}/dispute`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ note: 'Marked as disputed from Admin Dashboard' }),
+      });
+      const json = await res.json();
+      if (!json.success) throw new Error(json.message);
+      toast.success('Booking marked as disputed');
+      fetchBookings();
+    } catch (err) {
+      toast.error(err.message || 'Failed to mark dispute');
+    }
+  };
+
+  const formatPrice = (paise) => `₹${Math.floor((paise || 0) / 100)}`;
   const formatDate = (date) => new Date(date).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   return (
     <div className={styles.bookingsPage}>
       <div className={styles.filterBar}>
         <div className={styles.tabs}>
-          <button className={`${styles.tab} ${statusFilter === '' ? styles.tabActive : ''}`} onClick={() => setStatusFilter('')}>All</button>
+          <button className={`${styles.tab} ${statusFilter === '' ? styles.tabActive : ''}`} onClick={() => { setPage(1); setStatusFilter(''); }}>All</button>
           {['pending', 'accepted', 'in_progress', 'completed', 'cancelled', 'disputed'].map(s => (
-            <button 
-              key={s} 
+            <button
+              key={s}
               className={`${styles.tab} ${statusFilter === s ? styles.tabActive : ''}`}
-              onClick={() => setStatusFilter(s)}
+              onClick={() => { setPage(1); setStatusFilter(s); }}
             >
               {s.charAt(0).toUpperCase() + s.slice(1).replace('_', ' ')}
             </button>
@@ -77,11 +97,11 @@ export default function BookingManagement() {
             ) : (
               bookings.map(b => (
                 <tr key={b._id}>
-                  <td><code className={styles.code}>{b._id.slice(-6).toUpperCase()}</code></td>
+                  <td><code className={styles.code}>{b.bookingNumber || b._id.slice(-6).toUpperCase()}</code></td>
                   <td>
                     <div className={styles.cellUser}>
-                      <strong>{b.userId?.name}</strong>
-                      <span>{b.userId?.phone}</span>
+                      <strong>{b.userId?.name || 'User'}</strong>
+                      <span>{b.userId?.phone || ''}</span>
                     </div>
                   </td>
                   <td>{b.serviceId?.name || b.serviceName}</td>
@@ -95,8 +115,10 @@ export default function BookingManagement() {
                   </td>
                   <td>
                     <div className={styles.tableActions}>
-                      <button className={styles.iconBtnSmall} title="View Details">👁️</button>
-                      {b.status !== 'disputed' && <button className={styles.iconBtnSmall} title="Mark Dispute" onClick={() => toast.success('Dispute marked')}>⚠️</button>}
+                      <Link href={`/tracking/${b._id}`} className={styles.iconBtnSmall} title="View Details" style={{ textDecoration: 'none' }}>👁️</Link>
+                      {b.status !== 'disputed' && (
+                        <button className={styles.iconBtnSmall} title="Mark Dispute" onClick={() => handleDispute(b._id)}>⚠️</button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -104,8 +126,7 @@ export default function BookingManagement() {
             )}
           </tbody>
         </table>
-        
-        {/* Pagination */}
+
         <div className={styles.pagination}>
           <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="btn btn-ghost btn-sm">Previous</button>
           <span>Page {page} of {Math.ceil(total / 20) || 1}</span>

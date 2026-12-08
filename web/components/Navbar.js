@@ -48,7 +48,7 @@ export default function Navbar() {
           <Link href="/services" className={`${styles.link} ${pathname === '/services' ? styles.active : ''}`}>Services</Link>
           {user && (
             <>
-              <Link href="/dashboard" className={`${styles.link} ${pathname === '/dashboard' ? styles.active : ''}`}>Dashboard</Link>
+              <Link href={user.role === 'worker' ? '/worker/dashboard' : '/dashboard'} className={`${styles.link} ${pathname.includes('dashboard') ? styles.active : ''}`}>Dashboard</Link>
               {user.role === 'admin' && (
                 <Link href="/admin" className={`${styles.link} ${pathname.startsWith('/admin') ? styles.active : ''}`}>Admin</Link>
               )}
@@ -93,12 +93,13 @@ export default function Navbar() {
           <Link href="/services" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Services</Link>
           {user && (
             <>
-              <Link href="/dashboard" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Dashboard</Link>
+              <Link href={user.role === 'worker' ? '/worker/dashboard' : '/dashboard'} className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Dashboard</Link>
               {user.role === 'admin' && (
                 <Link href="/admin" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Admin Panel</Link>
               )}
             </>
           )}
+          <Link href="/subscription" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Premium</Link>
           {!user ? (
             <>
               <Link href="/auth/login" className={styles.mobileLink} onClick={() => setMenuOpen(false)}>Login</Link>

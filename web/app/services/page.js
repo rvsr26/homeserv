@@ -1,6 +1,7 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import Navbar from '../../components/Navbar';
 import Footer from '../../components/Footer';
 import styles from './page.module.css';
@@ -17,11 +18,12 @@ const CATEGORIES = [
   { id: 'emergency', label: 'Emergency', icon: '🚨' },
 ];
 
-export default function ServicesPage() {
+function ServicesContent() {
+  const searchParams = useSearchParams();
   const [services, setServices] = useState([]);
   const [filtered, setFiltered] = useState([]);
-  const [activeCategory, setActiveCategory] = useState('all');
-  const [searchQ, setSearchQ] = useState('');
+  const [activeCategory, setActiveCategory] = useState(searchParams.get('category') || 'all');
+  const [searchQ, setSearchQ] = useState(searchParams.get('q') || '');
   const [loading, setLoading] = useState(true);
 
   const MOCK_SERVICES = [
@@ -114,6 +116,13 @@ export default function ServicesPage() {
               <span>🔍</span>
               <h3>No services found</h3>
               <p>Try a different category or search term</p>
+              <button
+                className="btn btn-outline btn-sm"
+                style={{ marginTop: '12px' }}
+                onClick={() => { setActiveCategory('all'); setSearchQ(''); }}
+              >
+                Reset Filters
+              </button>
             </div>
           ) : (
             <div className={styles.grid}>
@@ -137,5 +146,13 @@ export default function ServicesPage() {
       </main>
       <Footer />
     </>
+  );
+}
+
+export default function ServicesPage() {
+  return (
+    <Suspense fallback={<div className="flex-center" style={{ height: '100vh' }}><span className="spinner" /></div>}>
+      <ServicesContent />
+    </Suspense>
   );
 }

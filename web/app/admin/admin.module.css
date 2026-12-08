@@ -486,3 +486,13 @@
   color: var(--text-muted);
   font-size: 13px;
 }
+
+@media (max-width: 960px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; }
+  .sideNav { flex-direction: row; overflow-x: auto; padding: 8px 16px; }
+  .sidebarFooter { display: none; }
+  .topBar { padding: 0 20px; }
+  .content { padding: 20px; }
+  .tableCard { overflow-x: auto; }
+}

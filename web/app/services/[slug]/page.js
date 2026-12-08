@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Navbar from '../../../components/Navbar';
@@ -58,10 +58,43 @@ const SERVICES_DATA = {
 
 export default function ServiceDetailPage({ params }) {
   const slug = params.slug;
-  const service = SERVICES_DATA[slug];
+  const fallback = SERVICES_DATA[slug];
+  const [apiService, setApiService] = useState(null);
+  const [fetched, setFetched] = useState(false);
   const [selectedTier, setSelectedTier] = useState(0);
   const [activeFaq, setActiveFaq] = useState(null);
   const router = useRouter();
+
+  useEffect(() => {
+    fetch(`${API}/services/${slug}`)
+      .then(r => r.json())
+      .then(d => { if (d.success && d.data) setApiService(d.data); })
+      .catch(() => {})
+      .finally(() => setFetched(true));
+  }, [slug]);
+
+  const service = apiService ? {
+    ...fallback,
+    ...apiService,
+    rating: apiService.avgRating || fallback?.rating || 4.8,
+    reviews: fallback?.reviews || Math.max(12, (apiService.totalBookings || 0) * 3),
+    completions: apiService.totalBookings || fallback?.completions || 100,
+    pricingTiers: apiService.pricingTiers?.length > 0
+      ? apiService.pricingTiers.map((t, i) => ({ ...t, duration: t.duration || fallback?.pricingTiers?.[i]?.duration || apiService.estimatedDuration || 60 }))
+      : (fallback?.pricingTiers || [{ label: 'Standard Visit', description: apiService.description, basePrice: apiService.basePrice, duration: apiService.estimatedDuration || 60 }]),
+    includes: fallback?.includes || ['Verified professional', 'Standard tools included', 'Post-work cleanup', '30-day service warranty'],
+    faqs: fallback?.faqs || [{ q: 'Are professionals background verified?', a: 'Yes, all providers undergo verification before approval.' }],
+  } : fallback;
+
+  if (!fetched && !service) {
+    return (
+      <>
+        <Navbar />
+        <div className="flex-center" style={{ height: '60vh' }}><span className="spinner" /></div>
+        <Footer />
+      </>
+    );
+  }
 
   if (!service) {
     return (
@@ -111,7 +144,7 @@ export default function ServiceDetailPage({ params }) {
 
               {/* Includes */}
               <div className={styles.section}>
-                <h3>What's Included</h3>
+                <h3>What&apos;s Included</h3>
                 <div className={styles.includesList}>
                   {service.includes.map(item => (
                     <div key={item} className={styles.includeItem}>

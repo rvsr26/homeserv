@@ -6,17 +6,16 @@ const LINKS = {
     { label: 'Electrician', href: '/services/electrician' },
     { label: 'Plumber', href: '/services/plumber' },
     { label: 'AC Repair', href: '/services/ac-repair' },
+    { label: 'All Services', href: '/services' },
   ],
-  Company: [
-    { label: 'About Us', href: '/about' },
-    { label: 'Blog', href: '/blog' },
-    { label: 'Careers', href: '/careers' },
-    { label: 'Contact', href: '/contact' },
+  Platform: [
+    { label: 'Book a Service', href: '/book' },
+    { label: 'Customer Dashboard', href: '/dashboard' },
+    { label: 'Premium Plans', href: '/subscription' },
   ],
-  Legal: [
-    { label: 'Privacy Policy', href: '/privacy' },
-    { label: 'Terms of Service', href: '/terms' },
-    { label: 'Refund Policy', href: '/refund' },
+  Account: [
+    { label: 'Sign In', href: '/auth/login' },
+    { label: 'Create Account', href: '/auth/signup' },
   ],
 };
 
@@ -57,9 +56,9 @@ export default function Footer() {
         <div className={styles.column}>
           <h4 className={styles.colTitle}>For Providers</h4>
           <ul className={styles.colLinks}>
-            <li><Link href="/provider/register" className={styles.colLink}>Register as Provider</Link></li>
-            <li><Link href="/provider/login" className={styles.colLink}>Provider Login</Link></li>
-            <li><Link href="/provider/docs" className={styles.colLink}>Partner Docs</Link></li>
+            <li><Link href="/auth/signup" className={styles.colLink}>Register as Provider</Link></li>
+            <li><Link href="/auth/login" className={styles.colLink}>Provider Login</Link></li>
+            <li><Link href="/worker/dashboard" className={styles.colLink}>Provider Dashboard</Link></li>
           </ul>
         </div>
       </div>

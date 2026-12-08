@@ -1,10 +1,11 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Search, ChevronRight, Zap, Shield, Clock, Star } from 'lucide-react';
-import Navbar from '../../components/Navbar';
-import Footer from '../../components/Footer';
+import Navbar from '../components/Navbar';
+import Footer from '../components/Footer';
 import styles from './page.module.css';
 
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
@@ -19,9 +20,16 @@ const CATEGORIES = [
 ];
 
 export default function LandingPage() {
+  const router = useRouter();
   const [services, setServices] = useState([]);
   const [searchQ, setSearchQ] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    const q = searchQ.trim();
+    router.push(q ? `/services?q=${encodeURIComponent(q)}` : '/services');
+  };
 
   const MOCK_SERVICES = [
     { _id: '1', slug: 'electrician', name: 'Electrician', category: 'home', icon: '⚡', description: 'Wiring, repairs & installations', basePrice: 29900, isFeatured: true },
@@ -62,7 +70,7 @@ export default function LandingPage() {
           >
             <div className={styles.heroBadge}>
               <Zap size={14} />
-              <span>India's Most Trusted Service SuperApp</span>
+              <span>India&apos;s Most Trusted Service SuperApp</span>
             </div>
             <h1 className={styles.heroTitle}>
               Professional Services <br />
@@ -73,19 +81,20 @@ export default function LandingPage() {
               tech support, personal care, and more. Fast, secure, and reliable.
             </p>
 
-            <div className={styles.searchBox}>
+            <form onSubmit={handleSearch} className={styles.searchBox}>
               <input 
                 type="text" 
                 placeholder="What service do you need today?" 
                 value={searchQ}
                 onChange={e => setSearchQ(e.target.value)}
                 className={styles.searchInput}
+                aria-label="Search services"
               />
-              <button className={styles.searchBtn}>
+              <button type="submit" className={styles.searchBtn}>
                 <span className="hide-mobile">Search Services</span>
                 <Search size={20} className="show-mobile" />
               </button>
-            </div>
+            </form>
           </motion.div>
         </div>
         <div className={styles.bgOrb1} />
@@ -97,16 +106,21 @@ export default function LandingPage() {
         <div className="container">
           <div className={styles.catGrid}>
             {CATEGORIES.map((cat, i) => (
-              <motion.div 
+              <Link
                 key={cat.id}
-                className={styles.catCard}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
+                href={`/services?category=${cat.id}`}
+                style={{ textDecoration: 'none', color: 'inherit' }}
               >
-                <span className={styles.catIcon}>{cat.icon}</span>
-                <span className={styles.catLabel}>{cat.label}</span>
-              </motion.div>
+                <motion.div 
+                  className={styles.catCard}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: i * 0.08 }}
+                >
+                  <span className={styles.catIcon}>{cat.icon}</span>
+                  <span className={styles.catLabel}>{cat.label}</span>
+                </motion.div>
+              </Link>
             ))}
           </div>
         </div>

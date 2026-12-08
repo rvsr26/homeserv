@@ -92,8 +92,8 @@ export default function WorkerManagement() {
               
               <div className={styles.workerDetails}>
                 <div className={styles.detailItem}>
-                  <span>Service</span>
-                  <p>{worker.serviceId?.name || 'Not Assigned'}</p>
+                  <span>Skills</span>
+                  <p>{worker.skills?.length > 0 ? worker.skills.map(s => s.name || s).join(', ') : 'General'}</p>
                 </div>
                 <div className={styles.detailItem}>
                   <span>Experience</span>
