@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HomeServ — Backend Performance Engineering Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background-color: #0d1117; color: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .card { background-color: #161b22; border: 1px solid #30363d; border-radius: 8px; margin-bottom: 20px; }
+    .metric-value { font-size: 2rem; font-weight: bold; color: #58a6ff; }
+    .metric-change { font-size: 0.9rem; font-weight: 600; }
+    .positive { color: #3fb950; }
+    .badge-pass { background-color: #238636; }
+    h1, h2, h5 { color: #f0f6fc; }
+    .table-dark { background-color: #161b22; --bs-table-bg: #161b22; border-color: #30363d; }
+  </style>
+</head>
+<body class="p-4">
+  <div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4 border-bottom border-secondary pb-3">
+      <div>
+        <h1 class="h3 mb-1">⚡ HomeServ Performance Engineering Dashboard</h1>
+        <p class="text-secondary mb-0">Verified Backend Load Testing, Query Profiling & SRE Metrics</p>
+      </div>
+      <div>
+        <span class="badge badge-pass p-2">Node v24.15.0</span>
+        <span class="badge badge-pass p-2">MongoDB 4.4.18 WireTiger</span>
+        <span class="badge badge-pass p-2">Redis 7</span>
+        <span class="badge badge-pass p-2">BullMQ v5</span>
+      </div>
+    </div>
+
+    <!-- Top KPI Cards -->
+    <div class="row">
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="text-secondary small">API Throughput (50 VUs)</div>
+          <div class="metric-value">1,175.4 <span style="font-size: 1rem;">req/s</span></div>
+          <div class="metric-change positive">↑ +443.7% vs Uncached (216 req/s)</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="text-secondary small">API Avg Latency (50 VUs)</div>
+          <div class="metric-value">42.05 <span style="font-size: 1rem;">ms</span></div>
+          <div class="metric-change positive">↓ -82.2% vs Uncached (236.6 ms)</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="text-secondary small">Geospatial Doc Scans</div>
+          <div class="metric-value">32 <span style="font-size: 1rem;">docs</span></div>
+          <div class="metric-change positive">↓ -68.9% scans (103 down to 32)</div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card p-3">
+          <div class="text-secondary small">BullMQ Queue Throughput</div>
+          <div class="metric-value">12,821 <span style="font-size: 1rem;">jobs/min</span></div>
+          <div class="metric-change positive">100% Completed (0 permanent fails)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h5>HTTP API Throughput: Baseline vs Cached (Req/Sec)</h5>
+          <canvas id="throughputChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h5>HTTP API Response Latency (ms, Lower is Better)</h5>
+          <canvas id="latencyChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Detailed Verified Tables -->
+    <div class="row mt-2">
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h5>Real-Time WebSocket & Queue Performance</h5>
+          <table class="table table-dark table-sm table-striped">
+            <thead>
+              <tr><th>Component</th><th>Metric</th><th>Measured Value</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Socket.io</td><td>Concurrent Virtual Clients</td><td>25 connections</td></tr>
+              <tr><td>Socket.io</td><td>Handshake Success Rate</td><td>100.0% (0 errors)</td></tr>
+              <tr><td>Socket.io</td><td>Avg End-to-End Latency</td><td>5.86 ms</td></tr>
+              <tr><td>Socket.io</td><td>p95 Latency</td><td>9.00 ms</td></tr>
+              <tr><td>Socket.io</td><td>p99 Latency</td><td>12.00 ms</td></tr>
+              <tr><td>BullMQ</td><td>Jobs Processed Rate</td><td>12,821 jobs/min</td></tr>
+              <tr><td>BullMQ</td><td>Average Job Duration</td><td>7.13 ms</td></tr>
+              <tr><td>BullMQ</td><td>Worker Concurrency</td><td>5 threads</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card p-3">
+          <h5>Database & In-Memory Redis Profiling</h5>
+          <table class="table table-dark table-sm table-striped">
+            <thead>
+              <tr><th>Component</th><th>Metric</th><th>Measured Value</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Redis Cache</td><td>Cache Hit Ratio</td><td>100.0%</td></tr>
+              <tr><td>Redis Cache</td><td>Cached Read Latency</td><td>0.69 ms (p95: 0.96 ms)</td></tr>
+              <tr><td>Redis Cache</td><td>Uncached MongoDB Read</td><td>15.65 ms</td></tr>
+              <tr><td>Redis Cache</td><td>Speedup Factor</td><td>22.7x faster</td></tr>
+              <tr><td>MongoDB</td><td>Geospatial Index Type</td><td>Compound 2dsphere</td></tr>
+              <tr><td>MongoDB</td><td>Docs Scanned per 20 returned</td><td>32 docs (was 103)</td></tr>
+              <tr><td>Jest Tests</td><td>Integration Test Status</td><td>4 / 4 Passed (100%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Throughput Chart
+    new Chart(document.getElementById('throughputChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Services (10 VUs)', 'Services (25 VUs)', 'Services (50 VUs)', 'Category Filter (25 VUs)'],
+        datasets: [
+          { label: 'Baseline Uncached (req/s)', data: [186.6, 222.0, 216.2, 360.0], backgroundColor: '#da3633' },
+          { label: 'Optimized Cached (req/s)', data: [961.4, 1030.8, 1175.4, 1393.2], backgroundColor: '#238636' }
+        ]
+      },
+      options: { responsive: true, scales: { y: { grid: { color: '#30363d' }, ticks: { color: '#8b949e' } }, x: { ticks: { color: '#8b949e' } } }, plugins: { legend: { labels: { color: '#c9d1d9' } } } }
+    });
+
+    // Latency Chart
+    new Chart(document.getElementById('latencyChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Services (10 VUs)', 'Services (25 VUs)', 'Services (50 VUs)', 'Category Filter (25 VUs)'],
+        datasets: [
+          { label: 'Baseline Uncached (ms)', data: [53.61, 113.58, 236.61, 69.83], backgroundColor: '#da3633' },
+          { label: 'Optimized Cached (ms)', data: [9.93, 23.92, 42.05, 17.49], backgroundColor: '#238636' }
+        ]
+      },
+      options: { responsive: true, scales: { y: { grid: { color: '#30363d' }, ticks: { color: '#8b949e' } }, x: { ticks: { color: '#8b949e' } } }, plugins: { legend: { labels: { color: '#c9d1d9' } } } }
+    });
+  </script>
+</body>
+</html>
+

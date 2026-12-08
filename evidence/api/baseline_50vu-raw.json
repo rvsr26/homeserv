@@ -1,0 +1,15 @@
+{
+  "url": "http://127.0.0.1:5096/api/baseline/services",
+  "connections": 50,
+  "durationSeconds": 5,
+  "requestsTotal": 643,
+  "requestsPerSecond": 128.6,
+  "throughputBytesPerSec": 1344384,
+  "latencyAvgMs": 409,
+  "latencyP50Ms": 382,
+  "latencyP90Ms": 600,
+  "latencyP99Ms": 728,
+  "errors": 0,
+  "timeouts": 0,
+  "non2xx": 0
+}

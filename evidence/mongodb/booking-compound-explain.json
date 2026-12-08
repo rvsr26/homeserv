@@ -1,0 +1,166 @@
+{
+  "queryPlanner": {
+    "plannerVersion": 1,
+    "namespace": "test.bookings",
+    "indexFilterSet": false,
+    "parsedQuery": {
+      "$and": [
+        {
+          "status": {
+            "$eq": "completed"
+          }
+        },
+        {
+          "userId": {
+            "$eq": "6aeb2c74143b4c3a35641dec"
+          }
+        }
+      ]
+    },
+    "winningPlan": {
+      "stage": "FETCH",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+          "userId": 1,
+          "status": 1,
+          "createdAt": -1
+        },
+        "indexName": "userId_1_status_1_createdAt_-1",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "userId": [],
+          "status": [],
+          "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "userId": [
+            "[ObjectId('6aeb2c74143b4c3a35641dec'), ObjectId('6aeb2c74143b4c3a35641dec')]"
+          ],
+          "status": [
+            "[\"completed\", \"completed\"]"
+          ],
+          "createdAt": [
+            "[MaxKey, MinKey]"
+          ]
+        }
+      }
+    },
+    "rejectedPlans": [
+      {
+        "stage": "SORT",
+        "sortPattern": {
+          "createdAt": -1
+        },
+        "memLimit": 104857600,
+        "type": "simple",
+        "inputStage": {
+          "stage": "FETCH",
+          "filter": {
+            "userId": {
+              "$eq": "6aeb2c74143b4c3a35641dec"
+            }
+          },
+          "inputStage": {
+            "stage": "IXSCAN",
+            "keyPattern": {
+              "status": 1
+            },
+            "indexName": "status_1",
+            "isMultiKey": false,
+            "multiKeyPaths": {
+              "status": []
+            },
+            "isUnique": false,
+            "isSparse": false,
+            "isPartial": false,
+            "indexVersion": 2,
+            "direction": "forward",
+            "indexBounds": {
+              "status": [
+                "[\"completed\", \"completed\"]"
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "executionStats": {
+    "executionSuccess": true,
+    "nReturned": 0,
+    "executionTimeMillis": 2,
+    "totalKeysExamined": 0,
+    "totalDocsExamined": 0,
+    "executionStages": {
+      "stage": "FETCH",
+      "nReturned": 0,
+      "executionTimeMillisEstimate": 0,
+      "works": 2,
+      "advanced": 0,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "docsExamined": 0,
+      "alreadyHasObj": 0,
+      "inputStage": {
+        "stage": "IXSCAN",
+        "nReturned": 0,
+        "executionTimeMillisEstimate": 0,
+        "works": 1,
+        "advanced": 0,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 0,
+        "restoreState": 0,
+        "isEOF": 1,
+        "keyPattern": {
+          "userId": 1,
+          "status": 1,
+          "createdAt": -1
+        },
+        "indexName": "userId_1_status_1_createdAt_-1",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "userId": [],
+          "status": [],
+          "createdAt": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "userId": [
+            "[ObjectId('6aeb2c74143b4c3a35641dec'), ObjectId('6aeb2c74143b4c3a35641dec')]"
+          ],
+          "status": [
+            "[\"completed\", \"completed\"]"
+          ],
+          "createdAt": [
+            "[MaxKey, MinKey]"
+          ]
+        },
+        "keysExamined": 0,
+        "seeks": 1,
+        "dupsTested": 0,
+        "dupsDropped": 0
+      }
+    }
+  },
+  "serverInfo": {
+    "host": "RAJALA",
+    "port": 63398,
+    "version": "4.4.18",
+    "gitVersion": "8ed32b5c2c68ebe7f8ae2ebe8d23f36037a17dea"
+  },
+  "ok": 1
+}

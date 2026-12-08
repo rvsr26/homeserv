@@ -1,0 +1,14 @@
+{
+  "jobsSubmitted": 150,
+  "jobsCompleted": 150,
+  "jobsFailed": 0,
+  "jobsRetried": 16,
+  "workerConcurrency": 5,
+  "enqueueDurationMs": 564,
+  "enqueueRatePerSec": 266,
+  "totalProcessingDurationMs": 772,
+  "jobsProcessedPerMinute": 11658,
+  "avgProcessingDurationMs": 7.45,
+  "p95ProcessingDurationMs": 12,
+  "avgQueueWaitTimeMs": 14.28
+}

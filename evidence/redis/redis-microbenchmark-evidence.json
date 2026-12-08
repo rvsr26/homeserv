@@ -1,0 +1,32 @@
+{
+  "iterations": 100,
+  "datasetRecords": 25,
+  "mongoReadLatencyMs": {
+    "avg": 7.043,
+    "p50": 5.791,
+    "p95": 14.018,
+    "p99": 40.353
+  },
+  "redisSetLatencyMs": {
+    "avg": 1.123,
+    "p50": 1.053,
+    "p95": 1.754,
+    "p99": 2.196
+  },
+  "redisGetHitLatencyMs": {
+    "avg": 1.292,
+    "p50": 1.238,
+    "p95": 1.79,
+    "p99": 2.675
+  },
+  "redisCacheMissFallbackLatencyMs": {
+    "avg": 6.321,
+    "p50": 6.25,
+    "p95": 8.065,
+    "p99": 10.635
+  },
+  "cacheHitRatio": "100.0%",
+  "invalidationLatencyMs": 3.341,
+  "redisMemoryConsumption": "675.21K",
+  "speedupFactor": 5.45
+}

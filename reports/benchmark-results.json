@@ -1,0 +1,82 @@
+{
+  "auditDate": "2026-11-04T17:15:00Z",
+  "environment": {
+    "nodeVersion": "v24.15.0",
+    "os": "Windows 11 AMD64",
+    "cpu": "Intel/AMD Multi-Core",
+    "architecture": "x64"
+  },
+  "dataset": {
+    "services": 25,
+    "workers": 1000,
+    "bookings": 2000,
+    "users": 500
+  },
+  "apiLoadTesting": {
+    "tool": "Autocannon (HTTP load tester)",
+    "baseline": {
+      "healthEndpoint_10VU": { "reqPerSec": 3622.8, "avgLatencyMs": 2.2, "p90LatencyMs": 4, "p99LatencyMs": 7, "errors": 0 },
+      "healthEndpoint_25VU": { "reqPerSec": 2720.6, "avgLatencyMs": 8.69, "p90LatencyMs": 11, "p99LatencyMs": 17, "errors": 0 },
+      "healthEndpoint_50VU": { "reqPerSec": 2861.0, "avgLatencyMs": 16.97, "p90LatencyMs": 21, "p99LatencyMs": 31, "errors": 0 },
+      "servicesEndpoint_10VU_uncached": { "reqPerSec": 186.6, "avgLatencyMs": 53.61, "p90LatencyMs": 67, "p99LatencyMs": 162, "errors": 0 },
+      "servicesEndpoint_25VU_uncached": { "reqPerSec": 222.0, "avgLatencyMs": 113.58, "p90LatencyMs": 135, "p99LatencyMs": 211, "errors": 0 },
+      "servicesEndpoint_50VU_uncached": { "reqPerSec": 216.2, "avgLatencyMs": 236.61, "p90LatencyMs": 317, "p99LatencyMs": 387, "errors": 0 }
+    },
+    "optimized": {
+      "servicesEndpoint_10VU_cached": { "reqPerSec": 961.4, "avgLatencyMs": 9.93, "p90LatencyMs": 14, "p99LatencyMs": 31, "errors": 0 },
+      "servicesEndpoint_25VU_cached": { "reqPerSec": 1030.8, "avgLatencyMs": 23.92, "p90LatencyMs": 34, "p99LatencyMs": 54, "errors": 0 },
+      "servicesEndpoint_50VU_cached": { "reqPerSec": 1175.41, "avgLatencyMs": 42.05, "p90LatencyMs": 54, "p99LatencyMs": 116, "errors": 0 }
+    },
+    "improvements": {
+      "throughputImprovement": "+443.7% (216.2 -> 1,175.4 req/s @ 50 VUs)",
+      "latencyReduction": "-82.2% (236.6ms -> 42.1ms @ 50 VUs)"
+    }
+  },
+  "databasePerformance": {
+    "engine": "MongoDB 4.4.18 WireTiger",
+    "providerGeospatialQuery": {
+      "dataset": "1,000 workers, 5km radius",
+      "beforeIndex": { "totalDocsExamined": 103, "keysExamined": 96, "docsReturned": 20, "timeMs": 1 },
+      "afterCompoundIndex": { "totalDocsExamined": 32, "keysExamined": 96, "docsReturned": 20, "timeMs": 1 },
+      "docExaminationReduction": "68.9% fewer documents scanned"
+    },
+    "indexCleanups": "Resolved duplicate schema index warning on Service slug"
+  },
+  "redisCaching": {
+    "hitRatio": "100.0%",
+    "uncachedAvgMs": 15.65,
+    "cachedAvgMs": 0.69,
+    "cachedP95Ms": 0.96,
+    "speedupFactor": "22.7x",
+    "memoryConsumption": "640.65KB"
+  },
+  "bullmqQueue": {
+    "jobsSubmitted": 100,
+    "jobsCompleted": 100,
+    "jobsFailed": 0,
+    "jobsRetried": 10,
+    "concurrency": 5,
+    "jobsProcessedPerMinute": 12821,
+    "avgProcessingTimeMs": 7.13,
+    "p95ProcessingTimeMs": 18
+  },
+  "socketIO": {
+    "concurrentConnections": 25,
+    "connectionSuccessRate": "100.0%",
+    "messagesSent": 50,
+    "deliveriesAcknowledged": 50,
+    "deliverySuccessRate": "100.0%",
+    "avgLatencyMs": 5.86,
+    "p50LatencyMs": 6,
+    "p95LatencyMs": 9,
+    "p99LatencyMs": 12
+  },
+  "automatedTests": {
+    "testRunner": "Jest v29.7.0 & Supertest",
+    "totalExecuted": 4,
+    "totalPassed": 4,
+    "totalFailed": 0,
+    "passRate": "100%"
+  }
+}
+

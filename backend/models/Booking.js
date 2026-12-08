@@ -58,8 +58,8 @@ const bookingSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 bookingSchema.index({ 'address.location': '2dsphere' });
-bookingSchema.index({ userId: 1, createdAt: -1 });
-bookingSchema.index({ workerId: 1, createdAt: -1 });
+bookingSchema.index({ userId: 1, status: 1, createdAt: -1 });
+bookingSchema.index({ workerId: 1, status: 1, createdAt: -1 });
 bookingSchema.index({ status: 1 });
 
 bookingSchema.pre('save', function (next) {

@@ -1,0 +1,21 @@
+{
+  "baseline": {
+    "indexName": "location_2dsphere",
+    "docsExamined": 291,
+    "keysExamined": 280,
+    "nReturned": 20,
+    "timeMs": 13
+  },
+  "optimized": {
+    "indexName": "location_2dsphere_isAvailable_1_approvalStatus_1_isActive_1",
+    "docsExamined": 33,
+    "keysExamined": 107,
+    "nReturned": 20,
+    "timeMs": 2
+  },
+  "booking": {
+    "docsExamined": 0,
+    "keysExamined": 0,
+    "nReturned": 0
+  }
+}

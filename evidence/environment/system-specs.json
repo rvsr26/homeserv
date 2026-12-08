@@ -1,0 +1,41 @@
+{
+  "hardware": {
+    "cpuModel": "13th Gen Intel(R) Core(TM) i5-1335U",
+    "physicalCores": 10,
+    "logicalProcessors": 12,
+    "totalRamKb": 16454352,
+    "totalRamGb": 15.69,
+    "architecture": "x64"
+  },
+  "operatingSystem": {
+    "platform": "win32",
+    "release": "Windows 11 Home Single Language (Build 26100)",
+    "shell": "PowerShell 5.1 / Node.js Process Spawner"
+  },
+  "runtimeVersions": {
+    "node": "v24.15.0",
+    "npm": "11.12.1",
+    "v8": "13.6.233.17-node.48",
+    "mongodbServer": "4.4.18 (mongodb-memory-server WiredTiger)",
+    "redisServer": "7.x (redis-memory-server native Windows binary)"
+  },
+  "applicationDependencies": {
+    "express": "^4.19.2 (resolved 4.22.3)",
+    "mongoose": "^8.4.0 (resolved 8.24.8)",
+    "ioredis": "^5.3.2 (resolved 5.11.1)",
+    "bullmq": "^5.4.2 (resolved 5.81.5)",
+    "socket.io": "^4.7.5 (resolved 4.8.4)",
+    "jsonwebtoken": "^9.0.2 (resolved 9.0.3)",
+    "autocannon": "8.0.0",
+    "jest": "29.7.0",
+    "supertest": "7.0.0"
+  },
+  "testDatasetSize": {
+    "services": 25,
+    "workers": 1000,
+    "bookings": 2000,
+    "users": 500
+  },
+  "impactAnalysis": "Hardware throttling, background OS processes, TCP ephemeral port exhaustion, and loopback latency on Windows direct sockets can introduce +/- 5% variance in peak throughput and sub-millisecond microbenchmark latencies compared to isolated bare-metal Linux servers."
+}
+

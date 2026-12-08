@@ -20,3 +20,9 @@ out/
 # OS files
 .DS_Store
 Thumbs.db
+logs/
+*.log
+dump.rdb
+__pycache__/
+*.py[cod]
+redis-binaries/

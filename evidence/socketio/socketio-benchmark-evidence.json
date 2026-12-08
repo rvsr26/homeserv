@@ -1,0 +1,13 @@
+{
+  "totalAttempted": 25,
+  "connectedCount": 25,
+  "connectionErrors": 0,
+  "connectionSuccessRate": "100.00%",
+  "messagesSent": 50,
+  "deliveriesAcknowledged": 50,
+  "deliverySuccessRate": "100.00%",
+  "avgLatencyMs": 10.82,
+  "p50LatencyMs": 10,
+  "p95LatencyMs": 17,
+  "p99LatencyMs": 22
+}

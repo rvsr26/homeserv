@@ -1,0 +1,15 @@
+{
+  "url": "http://127.0.0.1:5096/api/optimized/services",
+  "connections": 50,
+  "durationSeconds": 5,
+  "requestsTotal": 3200,
+  "requestsPerSecond": 640,
+  "throughputBytesPerSec": 6699827.2,
+  "latencyAvgMs": 77.88,
+  "latencyP50Ms": 73,
+  "latencyP90Ms": 103,
+  "latencyP99Ms": 199,
+  "errors": 0,
+  "timeouts": 0,
+  "non2xx": 0
+}
