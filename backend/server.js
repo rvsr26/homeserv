@@ -36,7 +36,7 @@ app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:3000',
   credentials: true,
 }));
-app.use(express.json());
+app.use(express.json({ limit: process.env.JSON_BODY_LIMIT || '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(morgan('dev'));
@@ -65,10 +65,20 @@ app.use('/api/campaigns', campaignRoutes);
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', timestamp: new Date() }));
 
-// Global error handler
+// Global error handler: keep detailed diagnostics in server logs, not API responses.
 app.use((err, _req, res, _next) => {
-  logger.error(`Unhandled error: ${err.message}`);
-  res.status(err.status || 500).json({ success: false, message: err.message || 'Internal server error' });
+  const status = Number.isInteger(err.statusCode) ? err.statusCode
+    : Number.isInteger(err.status) ? err.status : 500;
+  logger.error('Unhandled request error', {
+    message: err.message,
+    status,
+    stack: err.stack,
+  });
+
+  const message = status >= 500
+    ? 'Internal server error'
+    : (err.message || 'Bad request');
+  res.status(status).json({ success: false, message });
 });
 
 // ─── DB + Server Start ────────────────────────────────────────────────────────

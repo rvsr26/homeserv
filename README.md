@@ -75,6 +75,28 @@ Finding reliable local technicians involves fragmented discovery, opaque pricing
 
 ---
 
+## Performance & Verification
+
+The following results are from reproducible local benchmark harnesses and seeded test datasets, not production traffic:
+
+| Area | Test setup | Observed result |
+|---|---|---|
+| Cached catalog read path | 10 concurrent connections, 5-second run | 566 req/s cached vs. 83.6 req/s uncached (+577%); average latency 17.15 ms vs. 119.89 ms; zero errors |
+| Provider geospatial lookup | 1,000 seeded workers, 5 km search, 20 results | Compound 2dsphere index reduced documents examined from 291 to 33 (88.7%) and execution time from 13 ms to 2 ms |
+| Redis GET microbenchmark | 100 iterations, 25 service records | 1.79 ms p95 cache-hit latency |
+| BullMQ worker benchmark | 150 jobs, worker concurrency 5 | 150 completed, zero permanent failures, 16 retries; 772 ms total processing time |
+| Socket.IO delivery | 25 authenticated clients, 50 acknowledged messages | 100% delivery; 17 ms p95 round-trip latency |
+| Integration tests | Services API integration suite | 4 of 4 tests passed |
+
+**Reproduction and raw evidence**
+- API load test: `node tests/performance/capture-api-evidence.js`; [raw 10-connection baseline](evidence/api/baseline_10vu-raw.json), [raw cached result](evidence/api/optimized_10vu-raw.json).
+- Geospatial explain plans: [baseline](evidence/mongodb/worker-geospatial-baseline-explain.json), [compound index](evidence/mongodb/worker-geospatial-optimized-explain.json).
+- Other raw outputs: [Redis](evidence/redis/redis-microbenchmark-evidence.json), [BullMQ](evidence/bullmq/bullmq-benchmark-evidence.json), [Socket.IO](evidence/socketio/socketio-benchmark-evidence.json), [test results](evidence/tests/jest-results.json).
+
+Benchmark environment: Windows 11, Intel Core i5-1335U, 15.69 GB RAM, Node.js 24.15.0, MongoDB 4.4.18 and Redis 7.x. The API cache comparison runs a local Express harness using the project's Service model and cache middleware; it is not a production deployment benchmark. Results are hardware- and workload-dependent.
+
+---
+
 ## Project Folder Structure
 
 ```text
